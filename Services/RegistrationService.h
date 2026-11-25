@@ -20,6 +20,8 @@ enum RegistrationResult
     SECTION_NOT_FOUND,
     SECTION_CLOSED,
     ALREADY_REGISTERED,
+    DUPLICATE_COURSE,
+    COURSE_ALREADY_COMPLETED,
     PREREQUISITE_NOT_MET,
     SCHEDULE_CONFLICT,
     CREDIT_LIMIT_EXCEEDED,
@@ -55,6 +57,23 @@ int calculateStudentCredits(
 bool isScheduleConflict(CourseSectionList &sections,
                         string MSSV,
                         string newSectionID);
+bool isDuplicateCourse(CourseSectionList &sections,
+                       string MSSV,
+                       string newSectionID);
+bool isDupNameCourse(CourseSectionList &sections,
+                     string MSSV,
+                     string newSectionID);
+bool isCourseAlreadyCompleted(CompletedCourseList &completedCourses,
+                             string MSSV,
+                             string courseID);
+
+bool canPromoteStudent(
+    HashTable &students,
+    CourseList &courses,
+    CourseSectionList &sections,
+    CompletedCourseList &completedCourses,
+    string MSSV,
+    string sectionID);
 
 RegistrationResult registerForSection(
     HashTable &students,
@@ -63,5 +82,17 @@ RegistrationResult registerForSection(
     CompletedCourseList &completedCourses,
     string MSSV,
     string sectionID);
+RegistrationResult cancelRegistration(HashTable &students,
+                                      CourseList &courses,
+                                      CourseSectionList &sections,
+                                      CompletedCourseList &completedCourses,
+                                      string MSSV,
+                                      string sectionID);
+
+bool loadRegistrationsFromFile(CourseSectionList &sections, const string &filename);
+bool saveRegistrationsToFile(const CourseSectionList &sections, const string &filename);
+
+bool loadWaitingQueuesFromFile(HashTable &students, CourseSectionList &sections, const string &filename);
+bool saveWaitingQueuesToFile(const CourseSectionList &sections, const string &filename);
 
 #endif

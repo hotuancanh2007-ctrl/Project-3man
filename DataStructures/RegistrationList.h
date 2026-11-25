@@ -12,3 +12,4 @@ void printRegistrationList(RegistrationList &l);
 void destroyRegistrationList(RegistrationList &l);
 bool isDuplicate(RegistrationList &l, string mssv, string sectionID);
 void printRegistrationBySection(RegistrationList &l, string sectionID);
+int countRegistrations(const RegistrationList &l);

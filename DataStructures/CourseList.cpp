@@ -7,7 +7,7 @@ void initCourseList(CourseList &cList) {
 }
 
 CourseNode* createCourseNode(Course data) {
-    if (data.prerequisiteId == "") {
+    if (data.prerequisiteId.empty()) {
         data.prerequisiteId = "NONE";
     }
 
@@ -18,15 +18,26 @@ CourseNode* createCourseNode(Course data) {
 }
 
 bool isValidCourse(Course data) {
-    if (data.courseId == "" || data.courseName == "") return false;
+    if (data.courseId.empty() || data.courseName.empty()) return false;
     if (data.credits <= 0) return false;
     return true;
 }
 
-CourseNode* findCourseById(CourseList cList, string courseId) {
+CourseNode* findCourseById(const CourseList &cList, string courseId) {
     CourseNode* curr = cList.head;
     while (curr != nullptr) {
         if (curr->data.courseId == courseId) {
+            return curr;
+        }
+        curr = curr->next;
+    }
+    return nullptr;
+}
+
+CourseNode* findCourseByName(const CourseList &cList, string courseName) {
+    CourseNode* curr = cList.head;
+    while (curr != nullptr) {
+        if (curr->data.courseName == courseName) {
             return curr;
         }
         curr = curr->next;
@@ -56,7 +67,7 @@ bool updateCourse(CourseList &cList, Course newData) {
     CourseNode* node = findCourseById(cList, newData.courseId);
     if (node == nullptr) return false;
 
-    if (newData.prerequisiteId == "") {
+    if (newData.prerequisiteId.empty()) {
         newData.prerequisiteId = "NONE";
     }
 
@@ -101,6 +112,7 @@ void clearCourseList(CourseList &cList) {
         curr = curr->next;
         delete temp;
     }
-    cList.head = cList.tail = nullptr;
+    cList.head = nullptr;
+    cList.tail = nullptr;
     cList.size = 0;
 }

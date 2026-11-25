@@ -1,8 +1,13 @@
-#include <iostream>
-using namespace std;
+#include "Form.h"
 
-int main()
+using namespace System;
+using namespace System::Windows::Forms;
+
+[STAThreadAttribute]
+int main(cli::array<String^>^ args)
 {
-    cout << "Hello World!" << endl;
+    Application::EnableVisualStyles();
+    Application::SetCompatibleTextRenderingDefault(false);
+    Application::Run(gcnew MainForm());
     return 0;
 }

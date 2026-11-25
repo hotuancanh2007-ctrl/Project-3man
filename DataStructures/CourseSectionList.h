@@ -13,7 +13,7 @@ void initSectionList(CourseSectionList &list);
 SectionNode* createSectionNode(CourseSection data);
 bool isValidSection(CourseSection data);
 
-SectionNode* findSectionById(CourseSectionList list, string sectionId);
+SectionNode* findSectionById(const CourseSectionList &list, string sectionId);
 bool addSection(CourseSectionList &list, CourseSection data);
 bool removeSection(CourseSectionList &list, string sectionId);
 bool updateSectionInfo(CourseSectionList &list, CourseSection newData);

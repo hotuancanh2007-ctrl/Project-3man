@@ -17,7 +17,7 @@ SectionNode* createSectionNode(CourseSection data) {
 }
 
 bool isValidSection(CourseSection data) {
-    if (data.sectionId == "" || data.courseId == "" || data.sectionName == "") return false;
+    if (data.sectionId.empty() || data.courseId.empty() || data.sectionName.empty()) return false;
     if (data.maxCapacity <= 0) return false;
     if (data.currentEnrolled < 0 || data.currentEnrolled > data.maxCapacity) return false;
     if (data.dayOfWeek < 2 || data.dayOfWeek > 8) return false;
@@ -26,7 +26,7 @@ bool isValidSection(CourseSection data) {
     return true;
 }
 
-SectionNode* findSectionById(CourseSectionList list, string sectionId) {
+SectionNode* findSectionById(const CourseSectionList &list, string sectionId) {
     SectionNode* curr = list.head;
     while (curr != nullptr) {
         if (curr->data.sectionId == sectionId) {
@@ -102,7 +102,6 @@ bool updateSectionInfo(CourseSectionList &list, CourseSection newData) {
 bool setSectionStatus(CourseSectionList &list, string sectionId, bool isOpen) {
     SectionNode* node = findSectionById(list, sectionId);
     if (node == nullptr) return false;
-
     node->data.isOpen = isOpen;
     return true;
 }
@@ -110,7 +109,6 @@ bool setSectionStatus(CourseSectionList &list, string sectionId, bool isOpen) {
 bool increaseEnrolled(CourseSectionList &list, string sectionId) {
     SectionNode* node = findSectionById(list, sectionId);
     if (node == nullptr) return false;
-    if (!node->data.isOpen) return false;
     if (node->data.currentEnrolled >= node->data.maxCapacity) return false;
 
     node->data.currentEnrolled++;
@@ -138,6 +136,7 @@ void clearSectionList(CourseSectionList &list) {
 
         delete temp;
     }
-    list.head = list.tail = nullptr;
+    list.head = nullptr;
+    list.tail = nullptr;
     list.size = 0;
 }

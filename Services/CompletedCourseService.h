@@ -1,7 +1,7 @@
 #ifndef COMPLETED_COURSE_SERVICE_H
 #define COMPLETED_COURSE_SERVICE_H
 
-#include "CompletedCourseList.h"
+#include "../DataStructures/CompletedCourseList.h"
 #include <string>
 using namespace std;
 

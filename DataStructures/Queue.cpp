@@ -1,4 +1,4 @@
-#include "./Queue.h"
+#include "Queue.h"
 #include <iostream>
 using namespace std;
 
@@ -7,52 +7,50 @@ void initQueue(Queue &q)
     q.front = nullptr;
     q.rear = nullptr;
 }
+
 bool isEmpty(Queue &q)
 {
-    if (q.front == NULL)
-        return true;
-    return false;
+    return q.front == nullptr;
 }
 
 bool enqueue(Queue &q, string x)
 {
     WaitNode *p = new WaitNode;
-    if (p == NULL)
-        return 0;
+    if (p == nullptr)
+        return false;
     p->MSSV = x;
     p->next = nullptr;
 
-    if (q.front == NULL)
+    if (q.front == nullptr)
     {
         q.front = q.rear = p;
-        return 1;
+        return true;
     }
     else
     {
-
         q.rear->next = p;
         q.rear = p;
-        return 1;
+        return true;
     }
 }
+
 bool dequeue(Queue &q)
 {
-    if (q.front == NULL)
-        return 0;
+    if (q.front == nullptr)
+        return false;
     WaitNode *p = q.front;
     q.front = p->next;
     delete p;
-    if (q.front == NULL)
-        q.rear = NULL;
-    return 1;
+    if (q.front == nullptr)
+        q.rear = nullptr;
+    return true;
 }
 
 bool getFront(Queue &q, string &result)
 {
     if (isEmpty(q))
     {
-        cout << "Hang doi rong!\n";
-        return;
+        return false;
     }
 
     result = q.front->MSSV;
@@ -62,11 +60,12 @@ bool getFront(Queue &q, string &result)
 void printQueue(Queue &q)
 {
     WaitNode *p = q.front;
-    while (p != NULL)
+    while (p != nullptr)
     {
         cout << p->MSSV << " ";
         p = p->next;
     }
+    cout << "\n";
 }
 
 void destroyQueue(Queue &q)

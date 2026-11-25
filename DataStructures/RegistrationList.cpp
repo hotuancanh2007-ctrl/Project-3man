@@ -1,19 +1,20 @@
-#include "./RegistrationList.h"
+#include "RegistrationList.h"
+#include <ctime>
 
 void initRegistrationList(RegistrationList &l)
 {
     l.head = nullptr;
     l.tail = nullptr;
 }
+
 bool isEmpty(RegistrationList &l)
 {
-    if (l.head == nullptr)
-        return true;
-    return false;
+    return l.head == nullptr;
 }
+
 bool addTail(RegistrationList &l, string mssv, string sectionID)
 {
-    time_t now = time(0);
+    time_t now = time(nullptr);
     if (isDuplicate(l, mssv, sectionID))
     {
         return false;
@@ -21,33 +22,37 @@ bool addTail(RegistrationList &l, string mssv, string sectionID)
     else
     {
         RegistrationNode *p = new RegistrationNode;
-        if (p == NULL)
+        if (p == nullptr)
             return false;
         p->data.MSSV = mssv;
         p->data.sectionID = sectionID;
         p->next = nullptr;
 
+        char *timeStr = ctime(&now);
+        string timeFormatted = (timeStr != nullptr) ? timeStr : "";
+        if (!timeFormatted.empty() && timeFormatted.back() == '\n')
+            timeFormatted.pop_back();
+
+        p->data.registrationTime = timeFormatted;
+
         if (isEmpty(l))
         {
             l.head = l.tail = p;
-            p->data.registrationTime = ctime(&now);
-            p->data.registrationTime.pop_back();
-            return true;
         }
         else
         {
             l.tail->next = p;
             l.tail = p;
-            p->data.registrationTime = ctime(&now);
-            p->data.registrationTime.pop_back();
-            return true;
         }
+        return true;
     }
 }
+
 bool isDuplicate(RegistrationList &l, string mssv, string sectionID)
 {
     return searchRegistration(l, mssv, sectionID) != nullptr;
 }
+
 RegistrationNode *searchRegistration(RegistrationList &l, string mssv, string sectionID)
 {
     RegistrationNode *p = l.head;
@@ -57,6 +62,7 @@ RegistrationNode *searchRegistration(RegistrationList &l, string mssv, string se
     }
     return p;
 }
+
 bool removeRegistration(RegistrationList &l, string mssv, string sectionID)
 {
     if (!isEmpty(l))
@@ -102,6 +108,7 @@ bool removeRegistration(RegistrationList &l, string mssv, string sectionID)
     }
     return false;
 }
+
 void printRegistrationList(RegistrationList &l)
 {
     if (isEmpty(l))
@@ -134,9 +141,8 @@ void printRegistrationList(RegistrationList &l)
 
     cout << string(60, '=') << '\n';
 }
-void printRegistrationBySection(
-    RegistrationList &l,
-    string sectionID)
+
+void printRegistrationBySection(RegistrationList &l, string sectionID)
 {
     RegistrationNode *p = l.head;
 
@@ -152,15 +158,28 @@ void printRegistrationBySection(
         p = p->next;
     }
 }
+
 void destroyRegistrationList(RegistrationList &l)
 {
     RegistrationNode *p = l.head;
     while (p != nullptr)
     {
-        l.head = p->next;
+        RegistrationNode *next = p->next;
         delete p;
-        p = l.head;
+        p = next;
     }
     l.head = nullptr;
     l.tail = nullptr;
+}
+
+int countRegistrations(const RegistrationList &l)
+{
+    int cnt = 0;
+    RegistrationNode *p = l.head;
+    while (p != nullptr)
+    {
+        cnt++;
+        p = p->next;
+    }
+    return cnt;
 }

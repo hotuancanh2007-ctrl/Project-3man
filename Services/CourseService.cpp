@@ -2,32 +2,39 @@
 #include <fstream>
 #include <sstream>
 
-string cleanString(string s) {
-    if (!s.empty() && s[s.length() - 1] == '\r') {
-        s.erase(s.length() - 1);
+static string cleanString(string s) {
+    if (s.size() >= 3 && (unsigned char)s[0] == 0xEF && (unsigned char)s[1] == 0xBB && (unsigned char)s[2] == 0xBF) {
+        s = s.substr(3);
+    }
+    while (!s.empty() && (s.back() == '\r' || s.back() == '\n' || s.back() == ' ' || s.back() == '\t')) {
+        s.pop_back();
+    }
+    size_t start = s.find_first_not_of(" \t");
+    if (start != string::npos && start > 0) {
+        s = s.substr(start);
     }
     return s;
 }
 
-int stringToInt(string s) {
+static int stringToInt(string s) {
     s = cleanString(s);
-    if (s == "") return -1;
+    if (s.empty()) return -1;
 
     int result = 0;
-    for (int i = 0; i < (int)s.length(); i++) {
+    for (size_t i = 0; i < s.length(); i++) {
         if (s[i] < '0' || s[i] > '9') return -1;
         result = result * 10 + (s[i] - '0');
     }
     return result;
 }
 
-bool removeCourse(CourseList &cList, CourseSectionList sList, string courseId) {
+bool removeCourse(CourseList &cList, const CourseSectionList &sList, string courseId) {
     if (cList.head == nullptr) return false;
 
     SectionNode* secCurr = sList.head;
     while (secCurr != nullptr) {
         if (secCurr->data.courseId == courseId) {
-            return false;
+            return false; // Còn lớp học phần thuộc môn này
         }
         secCurr = secCurr->next;
     }
@@ -35,21 +42,21 @@ bool removeCourse(CourseList &cList, CourseSectionList sList, string courseId) {
     return deleteCourseById(cList, courseId);
 }
 
-bool addSectionWithCheck(CourseList cList, CourseSectionList &sList, CourseSection data) {
+bool addSectionWithCheck(const CourseList &cList, CourseSectionList &sList, CourseSection data) {
     if (findCourseById(cList, data.courseId) == nullptr) {
         return false;
     }
     return addSection(sList, data);
 }
 
-CourseSectionList getAvailableSectionsByCourse(CourseSectionList sList, string courseId) {
+CourseSectionList getAvailableSectionsByCourse(const CourseSectionList &sList, string courseId) {
     CourseSectionList result;
     initSectionList(result);
 
     SectionNode* curr = sList.head;
     while (curr != nullptr) {
         if (curr->data.courseId == courseId &&
-            curr->data.isOpen == true &&
+            curr->data.isOpen &&
             curr->data.currentEnrolled < curr->data.maxCapacity) {
             addSection(result, curr->data);
         }
@@ -58,7 +65,7 @@ CourseSectionList getAvailableSectionsByCourse(CourseSectionList sList, string c
     return result;
 }
 
-string getPrerequisiteCourseId(CourseList cList, string courseId) {
+string getPrerequisiteCourseId(const CourseList &cList, string courseId) {
     CourseNode* node = findCourseById(cList, courseId);
     if (node == nullptr) return "NONE";
     return node->data.prerequisiteId;
@@ -76,7 +83,7 @@ bool isScheduleConflict(CourseSection secA, CourseSection secB) {
     return false;
 }
 
-int getSectionCredits(CourseList cList, CourseSectionList sList, string sectionId) {
+int getSectionCredits(const CourseList &cList, const CourseSectionList &sList, string sectionId) {
     SectionNode* secNode = findSectionById(sList, sectionId);
     if (secNode == nullptr) return 0;
 
@@ -86,7 +93,7 @@ int getSectionCredits(CourseList cList, CourseSectionList sList, string sectionI
     return courseNode->data.credits;
 }
 
-bool loadCoursesFromFile(CourseList &cList, string filename) {
+bool loadCoursesFromFile(CourseList &cList, const string &filename) {
     ifstream file(filename);
     if (!file.is_open()) return false;
 
@@ -95,7 +102,7 @@ bool loadCoursesFromFile(CourseList &cList, string filename) {
     string line;
     while (getline(file, line)) {
         line = cleanString(line);
-        if (line == "") continue;
+        if (line.empty()) continue;
 
         stringstream ss(line);
         Course c;
@@ -109,9 +116,12 @@ bool loadCoursesFromFile(CourseList &cList, string filename) {
         c.courseId = cleanString(c.courseId);
         c.courseName = cleanString(c.courseName);
         c.prerequisiteId = cleanString(c.prerequisiteId);
+        if (c.prerequisiteId.empty()) {
+            c.prerequisiteId = "NONE";
+        }
         c.credits = stringToInt(creditsStr);
 
-        if (c.credits > 0) {
+        if (c.credits > 0 && !c.courseId.empty()) {
             addCourse(cList, c);
         }
     }
@@ -119,7 +129,7 @@ bool loadCoursesFromFile(CourseList &cList, string filename) {
     return true;
 }
 
-bool saveCoursesToFile(CourseList cList, string filename) {
+bool saveCoursesToFile(const CourseList &cList, const string &filename) {
     ofstream file(filename);
     if (!file.is_open()) return false;
 
@@ -135,7 +145,7 @@ bool saveCoursesToFile(CourseList cList, string filename) {
     return true;
 }
 
-bool loadSectionsFromFile(CourseList cList, CourseSectionList &sList, string filename) {
+bool loadSectionsFromFile(const CourseList &cList, CourseSectionList &sList, const string &filename) {
     ifstream file(filename);
     if (!file.is_open()) return false;
 
@@ -144,7 +154,7 @@ bool loadSectionsFromFile(CourseList cList, CourseSectionList &sList, string fil
     string line;
     while (getline(file, line)) {
         line = cleanString(line);
-        if (line == "") continue;
+        if (line.empty()) continue;
 
         stringstream ss(line);
         CourseSection sec;
@@ -166,7 +176,7 @@ bool loadSectionsFromFile(CourseList cList, CourseSectionList &sList, string fil
         openStr = cleanString(openStr);
 
         sec.maxCapacity = stringToInt(maxCapStr);
-        sec.currentEnrolled = stringToInt(curEnrStr);
+        sec.currentEnrolled = 0; // Khoi tao 0, sau do loadRegistrationsFromFile se cong dung so luong sinh vien thuc te
         sec.dayOfWeek = stringToInt(dayStr);
         sec.startPeriod = stringToInt(startStr);
         sec.numPeriods = stringToInt(numPerStr);
@@ -182,17 +192,18 @@ bool loadSectionsFromFile(CourseList cList, CourseSectionList &sList, string fil
     return true;
 }
 
-bool saveSectionsToFile(CourseSectionList sList, string filename) {
+bool saveSectionsToFile(const CourseSectionList &sList, const string &filename) {
     ofstream file(filename);
     if (!file.is_open()) return false;
 
     SectionNode* curr = sList.head;
     while (curr != nullptr) {
+        int actualEnrolled = countRegistrations(curr->registrations);
         file << curr->data.sectionId << "|"
              << curr->data.courseId << "|"
              << curr->data.sectionName << "|"
              << curr->data.maxCapacity << "|"
-             << curr->data.currentEnrolled << "|"
+             << actualEnrolled << "|"
              << curr->data.dayOfWeek << "|"
              << curr->data.startPeriod << "|"
              << curr->data.numPeriods << "|"

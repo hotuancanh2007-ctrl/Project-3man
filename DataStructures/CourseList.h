@@ -13,7 +13,8 @@ void initCourseList(CourseList &cList);
 CourseNode* createCourseNode(Course data);
 bool isValidCourse(Course data);
 
-CourseNode* findCourseById(CourseList cList, string courseId);
+CourseNode* findCourseById(const CourseList &cList, string courseId);
+CourseNode* findCourseByName(const CourseList &cList, string courseName);
 bool addCourse(CourseList &cList, Course data);
 bool updateCourse(CourseList &cList, Course newData);
 bool deleteCourseById(CourseList &cList, string courseId);

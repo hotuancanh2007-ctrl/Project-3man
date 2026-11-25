@@ -1,7 +1,7 @@
 #ifndef COMPLETED_COURSE_LIST_H
 #define COMPLETED_COURSE_LIST_H
 
-#include "CompletedCourse.h"
+#include "../Models/CompletedCourse.h"
 
 // Danh sách liên kết đơn lưu các môn sinh viên đã hoàn thành.
 struct CompletedCourseList
